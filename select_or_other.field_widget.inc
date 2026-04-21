@@ -123,14 +123,6 @@ function select_or_other_field_widget_form_prepare_options($field, $instance, $h
       $options = $empty_option + $options;
     }
   }
-  // Single select.
-  elseif (!$multiple_checkbox) {
-    // Add a 'none' option for non-required fields, and a 'select a value'
-    // option for required fields that do not come with a value selected.
-    if (!$required) {
-      $options = $empty_option + $options;
-    }
-  }
 
   // @todo: This isset() can probably be taken out in drupal 8.
   if (isset($settings['sort_options']) && $settings['sort_options']) {
@@ -151,6 +143,9 @@ function select_or_other_field_widget_form(&$form, &$form_state, $field, $instan
     '#other_title' => !empty($instance['widget']['settings']['other_title']) ? $instance['widget']['settings']['other_title'] : NULL,
     '#other_size' => $instance['widget']['settings']['other_size'],
     '#default_value' => isset($items[$delta]['value']) ? $items[$delta]['value'] : NULL,
+    // Pre-set #empty_option so core's form_process_select inherits it rather
+    // than synthesizing "- Select -" for required single selects.
+    '#empty_option' => theme('select_or_other_none', array('instance' => $instance)),
     '#options' => select_or_other_field_widget_form_prepare_options($field, $instance, !empty($items[$delta])),
     '#description' => isset($instance['description']) ? $instance['description'] : '',
     '#multiple' => $field['cardinality'] == 1 ? FALSE : $field['cardinality'],
